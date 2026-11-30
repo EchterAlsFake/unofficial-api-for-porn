@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "unofficial-api-for-porn"
-version = "0.2.0"
+version = "0.2.1"
 description = "An asynchronous Python API wrapper for porn.com"
 readme = "README.md"
 requires-python = ">=3.12"

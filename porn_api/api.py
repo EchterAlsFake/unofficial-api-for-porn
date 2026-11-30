@@ -37,6 +37,7 @@ from base_api.modules.static_functions import collect_variants
 from .modules import errors
 from .modules.consts import (
     HOST,
+    HOSTS,
     extract_directory,
     extract_videos,
     integer,
@@ -104,6 +105,12 @@ class Video(BaseMedia):
     async def _load_html(self) -> dict:
         content = await get_html_content(self.core, self.url, owner=self)
         resolved = getattr(content, "url", None) or self.url
+        resolved_host = urlsplit(resolved).hostname
+        if resolved_host not in HOSTS:
+            raise errors.VideoUnavailable(
+                f"Porn.com redirects this scene to {resolved_host}",
+                url=self.url,
+            )
         _, identity = video_identity(resolved)
         if identity != self.video_id:
             raise errors.ParseError("Response redirected to a different scene")
@@ -453,7 +460,7 @@ def _listing(
         # No next anchor is insufficient on this site; probe the established
         # numbered route until its real empty page/404 boundary.
         return PageInfo(
-            terminal=not rows,
+            terminal=not rows and following is None,
             next_url=following or update_url_query(actual, pg=page + 1),
             next_is_probe=following is None,
         )

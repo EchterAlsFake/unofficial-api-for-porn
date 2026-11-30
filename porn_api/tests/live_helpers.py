@@ -65,7 +65,7 @@ async def observe_pages(core, url):
                 break
             raise
         observer = ListingObserver(content)
-        if not observer.ids:
+        if not observer.ids and not observer.next:
             break
         pages.append(observer)
         # Check the numeric page beyond disabled Next links independently too.

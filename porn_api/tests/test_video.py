@@ -1,5 +1,6 @@
 import asyncio
 from contextlib import aclosing
+from urllib.parse import urlsplit
 
 import pytest
 from base_api import DataNotLoadedError, MediaLoadError
@@ -122,3 +123,20 @@ async def test_missing_scene_is_an_error(client):
     with pytest.raises(MediaLoadError) as captured:
         await client.get_video("https://www.porn.com/scene/999999999999")
     assert isinstance(captured.value.__cause__, errors.NotFound)
+
+
+@pytest.mark.parametrize("identity", ["208854131", "209312341"])
+async def test_external_scene_reports_unavailability(client, identity):
+    url = f"https://www.porn.com/scene/{identity}"
+    response = await client.core.fetch_text(url)
+    partner = urlsplit(response.url).hostname
+    assert partner in {"www.xnxx.com", "www.xvideos.com"}
+    video = await client.get_video(url, load_html=False)
+
+    with pytest.raises(MediaLoadError) as captured:
+        await video.load_sources("html")
+
+    assert isinstance(captured.value.__cause__, errors.VideoUnavailable)
+    assert partner in str(captured.value.__cause__)
+    assert video.video_id == identity
+    assert "title" not in video.to_dict()
