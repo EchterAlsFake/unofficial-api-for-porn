@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
+from base_api import parse_duration
 from selectolax.lexbor import LexborHTMLParser
 
 from .errors import ParseError
@@ -100,7 +101,8 @@ def extract_videos(content: str, base_url: str) -> list[dict]:
         )
         image = card.css_first("picture img")
         preview = card.css_first("video[data-preview]")
-        source = card.css_first(".list-global__details span a")
+        source = card.css_first(".list-global__details span a[href]")
+        length = text(card.css_first(".list-global__duration"))
         items.append(
             dict(
                 url=scene_url,
@@ -111,7 +113,7 @@ def extract_videos(content: str, base_url: str) -> list[dict]:
                 )
                 if image
                 else None,
-                length=text(card.css_first(".list-global__duration")),
+                length=length,
                 rating=integer(text(card.css_first(".list-global__rating"))),
                 preview_video_url=preview.attributes.get("data-preview")
                 if preview
@@ -123,6 +125,11 @@ def extract_videos(content: str, base_url: str) -> list[dict]:
                 link_url=link_url,
             )
         )
+        if (seconds := parse_duration(length)) is not None:
+            items[-1]["duration"] = seconds
+        if urlsplit(link_url).path.startswith("/out/"):
+            items[-1]["is_playable"] = False
+            items[-1]["unavailable_reason"] = "External referral"
     return items
 
 

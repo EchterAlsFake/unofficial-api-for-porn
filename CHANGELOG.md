@@ -1,3 +1,8 @@
+# 0.3.0 — 2026-12-24
+
+- Convert listing durations to seconds and identify external referral links with `is_playable=False` and `unavailable_reason="External referral"`.
+- Requires `eaf-base-api>=5.1.0`.
+
 # 0.2.1 — 2026-11-30
 
 - Follow explicit Next links on empty listing pages.
